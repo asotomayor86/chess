@@ -1,8 +1,6 @@
-// Verificación EN SERVIDOR de la sesión del hub. La cookie propia (aj_user) firma
-// el id que manda el navegador en /api/sso, así que no sirve para atribuir
-// resultados. Como el juego se sirve bajo el dominio del hub, las cookies de sesión
-// de Neon Auth llegan también aquí: se las reenviamos al hub y es él quien dice
-// quién es. Solo para código de servidor.
+// Verificación EN SERVIDOR de la sesión del hub. Como el juego se sirve bajo el
+// dominio del hub, las cookies de sesión de Neon Auth llegan también aquí: se las
+// reenviamos al hub y es él quien dice quién es. Solo para código de servidor.
 export async function usuarioDeSesionHub(
   cabeceraCookie: string | null,
   hub: string,

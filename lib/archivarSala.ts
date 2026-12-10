@@ -3,6 +3,7 @@
 import { posiciones } from './analisis';
 import { sql } from './db';
 import { guardarPartida, huella } from './partidasGuardadas';
+import { jugadoresDeSala } from './salaHub';
 import type { EstadoPartida } from './tipos';
 
 export async function archivarSala(codigo: string, hub: string): Promise<void> {
@@ -11,16 +12,8 @@ export async function archivarSala(codigo: string, hub: string): Promise<void> {
   if (!estado?.fin) return;
   posiciones(estado.historial); // lanza si alguna jugada es ilegal
 
-  const r = await fetch(`${hub}/api/rooms/${encodeURIComponent(codigo)}`, { cache: 'no-store' });
-  if (r.status === 404) return; // sala ya cerrada: la archivó la primera petición
-  if (!r.ok) throw new Error(`El hub no respondió (${r.status}).`);
-  const sala = (await r.json()) as {
-    players?: { userId: string; name: string; role: string }[];
-  };
-  // Mismo orden que en /api/sala-hub: el asiento es la posición por userId.
-  const jugadores = (sala.players ?? [])
-    .filter((p) => p.role === 'player')
-    .sort((a, b) => (a.userId < b.userId ? -1 : a.userId > b.userId ? 1 : 0));
+  const jugadores = await jugadoresDeSala(codigo, hub);
+  if (!jugadores) return; // sala ya cerrada: la archivó la primera petición
   const blancas = jugadores[estado.colores.w];
   const negras = jugadores[estado.colores.b];
   if (!blancas || !negras) return;

@@ -13,7 +13,7 @@ import {
   type Square,
 } from './ajedrez';
 import type { Asiento, EstadoPartida, FinPartida } from './tipos';
-import { actualizarEstadoSala } from './online';
+import { actualizarEstadoSala, obtenerEstadoSala } from './online';
 
 export type Modo = 'local' | 'online' | 'bot';
 
@@ -94,9 +94,11 @@ export const useStore = create<StoreAjedrez>((set, get) => {
     set({ estado: nuevo, seleccion: null, promocion: null });
     const { modo, codigo } = get();
     if (modo === 'online' && codigo) {
-      actualizarEstadoSala(codigo, nuevo).catch((e) =>
-        set({ error: e instanceof Error ? e.message : String(e) }),
-      );
+      actualizarEstadoSala(codigo, nuevo).catch(async (e) => {
+        set({ error: e instanceof Error ? e.message : String(e) });
+        const guardado = await obtenerEstadoSala(codigo).catch(() => null);
+        if (guardado) set({ estado: guardado, seleccion: null, promocion: null });
+      });
     }
   };
 
@@ -115,7 +117,7 @@ export const useStore = create<StoreAjedrez>((set, get) => {
       set({ promocion: { origen, destino }, seleccion: null });
       return;
     }
-    const res = aplicarMovimiento(estado.fen, origen, destino, promo);
+    const res = aplicarMovimiento(estado.historial, origen, destino, promo);
     if (!res) {
       set({ seleccion: null, promocion: null });
       return;

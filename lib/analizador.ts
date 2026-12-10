@@ -17,14 +17,18 @@ export async function analizar(
   pasos: Paso[],
   alAvanzar: (hechas: number) => void,
   cancelado: () => boolean,
+  porRepeticion: boolean, // la posición final sola no lo revela
 ): Promise<Analisis | null> {
   const motor = crearMotor();
   try {
     const posiciones: Valoracion[] = [];
     for (const [i, paso] of pasos.entries()) {
       if (cancelado()) return null;
+      const ultima = i === pasos.length - 1;
       posiciones.push(
-        final(paso.fen, i === pasos.length - 1) ?? (await motor.evaluar(paso.fen, PROFUNDIDAD)),
+        ultima && porRepeticion
+          ? { ganador: 'tablas' }
+          : (final(paso.fen, ultima) ?? (await motor.evaluar(paso.fen, PROFUNDIDAD))),
       );
       alAvanzar(i + 1);
     }

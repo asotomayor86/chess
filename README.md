@@ -17,7 +17,8 @@ Reglas de ajedrez con [`chess.js`](https://github.com/jhlywa/chess.js). Desplieg
 4. `GET /api/sala-hub/{código}` resuelve el asiento (0/1) del jugador y los nombres.
 5. El anfitrión (asiento 0) elige color (o lo sortea) y crea la partida; el invitado
    (asiento 1) espera y se une.
-6. Cada jugada se valida en el cliente (`chess.js`), se guarda como FEN + historial y
+6. Cada jugada se valida en el cliente y en el servidor (`lib/reglasSala.ts`: solo
+   los dos jugadores, en su turno y con jugadas legales), se guarda como FEN + historial y
    se sincroniza en tiempo real por **SSE** (sondeo de una columna `version` en Neon).
 7. Al terminar (jaque mate, ahogado, tablas, abandono u oferta de tablas aceptada), el
    backend envía el resultado al hub con `HUB_RESULT_SECRET` y la sala se cierra.

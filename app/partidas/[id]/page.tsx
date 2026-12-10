@@ -84,7 +84,12 @@ export default function PaginaRepeticion() {
     setAviso(null);
     setProgreso(0);
     try {
-      const nuevo = await analizar(pasos, setProgreso, () => canceladoRef.current);
+      const nuevo = await analizar(
+        pasos,
+        setProgreso,
+        () => canceladoRef.current,
+        partida.motivo === 'tablas-repeticion',
+      );
       if (!nuevo) return;
       setPartida({ ...partida, analisis: nuevo });
       await guardarMiAnalisis(id, nuevo).catch((e: Error) =>

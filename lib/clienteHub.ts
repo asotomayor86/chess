@@ -3,7 +3,7 @@
 // Cliente de navegador para el SSO con el HUB familiar. El login usa Neon Auth
 // apuntando al PROXY de auth del hub, así las cuentas (email+contraseña) del hub
 // valen aquí sin login propio. Tras iniciar sesión, el juego fija su propia cookie
-// (aj_user) llamando a /api/sso.
+// (aj_sesion) llamando a /api/sso.
 import { createAuthClient } from '@neondatabase/auth';
 
 /**

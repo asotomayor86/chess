@@ -130,15 +130,20 @@ export interface ResultadoMovimiento {
   fin: FinReglas | null;
 }
 
-/** Aplica un movimiento sobre el FEN. Devuelve el resultado o null si es ilegal. */
+/**
+ * Aplica un movimiento tras las jugadas ya hechas (SAN). Devuelve el resultado o
+ * null si es ilegal. Hace falta la partida entera, no solo la posición, para
+ * detectar la triple repetición.
+ */
 export function aplicarMovimiento(
-  fen: string,
+  historial: string[],
   origen: Square,
   destino: Square,
   promocion: Promocion = 'q',
 ): ResultadoMovimiento | null {
   try {
-    const chess = new Chess(fen);
+    const chess = new Chess();
+    for (const san of historial) chess.move(san);
     const mov = chess.move({ from: origen, to: destino, promotion: promocion });
     if (!mov) return null;
     return {

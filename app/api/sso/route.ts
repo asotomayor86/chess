@@ -1,22 +1,21 @@
 import { NextResponse } from 'next/server';
 import { COOKIE_USER, MAX_AGE_USER, firmarUsuario } from '@/lib/hubUser';
+import { HUB_SERVIDOR } from '@/lib/hub';
+import { usuarioDeSesionHub } from '@/lib/sesionHub';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-// Fija la cookie de identidad del jugador tras el login con el hub. El cliente ya
-// verificó la contraseña real contra Neon Auth (vía el proxy del hub); aquí solo
-// firmamos su { id, name } para las siguientes peticiones. La pertenencia a cada
-// sala se revalida aparte contra el hub.
+// Fija la cookie de identidad del juego. Quién eres lo dice el HUB a partir de sus
+// cookies de sesión (llegan aquí porque el juego se sirve bajo su dominio): no se
+// acepta ningún dato de identidad que mande el navegador.
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as { userId?: unknown; name?: unknown };
-    const userId = typeof body.userId === 'string' ? body.userId.trim() : '';
-    const name = typeof body.name === 'string' ? body.name.trim().slice(0, 40) : '';
-    if (!userId) {
-      return NextResponse.json({ error: 'Falta el usuario.' }, { status: 400 });
+    const usuario = await usuarioDeSesionHub(req.headers.get('cookie'), HUB_SERVIDOR);
+    if (!usuario) {
+      return NextResponse.json({ error: 'Inicia sesión con tu cuenta del hub.' }, { status: 401 });
     }
-    const token = await firmarUsuario({ id: userId, name });
+    const token = await firmarUsuario({ id: usuario.id, name: usuario.name.slice(0, 40) });
     const res = NextResponse.json({ ok: true });
     res.cookies.set(COOKIE_USER, token, {
       httpOnly: true,

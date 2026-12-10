@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Boton } from '@/components/ui/Boton';
 import { loginHub } from '@/lib/clienteHub';
@@ -16,25 +16,30 @@ function FormularioAcceso() {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const destino = volver.startsWith('/') ? volver : '/';
+  useEffect(() => {
+    fetch(ruta('/api/sso'), { method: 'POST' })
+      .then((r) => {
+        if (r.ok) router.replace(destino);
+      })
+      .catch(() => {});
+  }, [destino, router]);
+
   const entrar = async () => {
     if (!email.trim() || !password.trim()) return;
     setEnviando(true);
     setError(null);
     try {
       // 1) Verifica la contraseña real contra el hub (Neon Auth).
-      const user = await loginHub(email.trim(), password);
+      await loginHub(email.trim(), password);
       // 2) Fija la cookie de identidad del juego.
-      const res = await fetch(ruta('/api/sso'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: user.id, name: user.name }),
-      });
+      const res = await fetch(ruta('/api/sso'), { method: 'POST' });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         setError(data.error || 'No se pudo iniciar sesión.');
         return;
       }
-      router.replace(volver.startsWith('/') ? volver : '/');
+      router.replace(destino);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

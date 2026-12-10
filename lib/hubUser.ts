@@ -9,7 +9,7 @@
 // las funciones son asíncronas. Sin Buffer: base64url manual con btoa/atob para
 // funcionar igual en Edge y en Node.
 
-export const COOKIE_USER = 'aj_user';
+export const COOKIE_USER = 'aj_sesion';
 export const MAX_AGE_USER = 60 * 60 * 24 * 30; // 30 días
 
 export interface HubUser {
