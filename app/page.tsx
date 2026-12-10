@@ -51,6 +51,12 @@ function Menu() {
           </div>
         </div>
 
+        <div className="mt-4">
+          <Boton variante="secundario" onClick={() => router.push('/bot')}>
+            Practicar contra el bot
+          </Boton>
+        </div>
+
         <div className="mt-6">
           <button
             onClick={cerrarSesion}

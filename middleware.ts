@@ -3,7 +3,8 @@ import { COOKIE_USER, verificarUsuario } from '@/lib/hubUser';
 
 export const config = {
   // Se ejecuta en todo salvo recursos internos de Next y el favicon.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  // stockfish/ (motor del bot y su licencia GPL) es público.
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|stockfish/).*)'],
 };
 
 // El acceso al juego es exclusivamente con cuenta del HUB (SSO). El middleware

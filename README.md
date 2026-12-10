@@ -22,6 +22,27 @@ Reglas de ajedrez con [`chess.js`](https://github.com/jhlywa/chess.js). Desplieg
 7. Al terminar (jaque mate, ahogado, tablas, abandono u oferta de tablas aceptada), el
    backend envía el resultado al hub con `HUB_RESULT_SECRET` y la sala se cierra.
 
+## Partidas contra el bot
+
+En `/ajedrez/bot` (botón en el menú) se juega contra Stockfish con cinco niveles. El
+motor corre en el navegador (Web Worker). No hay sala, pero el resultado cuenta en
+las estadísticas del hub (`POST /api/games/ajedrez/result`):
+
+- Al empezar y al terminar, el backend comprueba la sesión reenviando al hub las
+  cookies de Neon Auth. Solo funciona sirviendo el juego bajo el dominio del hub.
+- El navegador manda las jugadas y el servidor deduce el resultado. Abandonar es
+  derrota; salir a medias no cuenta. Cada partida se envía una sola vez.
+- El motor corre en el cliente, así que no es a prueba de trampas.
+
+### Licencia del motor (GPL-3.0)
+
+[Stockfish.js](https://github.com/nmrugg/stockfish.js) 19.0.2 es GPL-3.0. La app se
+lo entrega sin modificar al navegador, así que junto a él se sirve la licencia
+(`/ajedrez/stockfish/Copying.txt`) y la página del bot enlaza el código fuente de
+esa versión. Si se actualiza el paquete hay que cambiar los nombres de archivo en
+`scripts/copiar-motor.mjs` y `lib/motor.ts`, y el enlace en `app/bot/page.tsx`. Si
+se modificara el motor, habría que publicar esas modificaciones.
+
 ## Estructura
 
 ```
@@ -34,9 +55,12 @@ lib/
   hubUser.ts     Firma/verificación de la cookie de identidad (HMAC, Web Crypto)
   clienteHub.ts  Login Neon Auth contra el proxy del hub
   rutas.ts       Prefijo de basePath para fetch/EventSource
+  motor.ts       Cliente UCI de Stockfish (Web Worker)
+  niveles.ts     Niveles de dificultad del bot
 app/
   acceso/        Login con la cuenta del hub
   online/[codigo]/  Sala: config del anfitrión / espera / juego / fin
+  bot/           Partidas contra Stockfish
   local/         Tablero hotseat de prueba (sin hub ni BD) — se puede borrar
   admin/         Reiniciar una partida atascada (protegido por ADMIN_PASSWORD)
   api/sso, api/salas, api/sala-hub, api/admin

@@ -83,6 +83,20 @@ export function movimientosLegales(fen: string, origen: Square): MovimientoLegal
   }
 }
 
+/** Una jugada legal cualquiera (la usan los niveles fáciles del bot). */
+export function movimientoAleatorio(
+  fen: string,
+): { from: Square; to: Square; promocion?: Promocion } | null {
+  try {
+    const legales = new Chess(fen).moves({ verbose: true });
+    if (legales.length === 0) return null;
+    const m = legales[Math.floor(Math.random() * legales.length)];
+    return { from: m.from, to: m.to, promocion: m.promotion as Promocion | undefined };
+  } catch {
+    return null;
+  }
+}
+
 /** ¿Ese movimiento es una promoción (peón llegando a la última fila)? */
 export function necesitaPromocion(fen: string, origen: Square, destino: Square): boolean {
   try {
@@ -151,6 +165,20 @@ function finDeReglas(chess: Chess): FinReglas | null {
   if (chess.isThreefoldRepetition()) return { tipo: 'tablas-repeticion', ganador: null };
   if (chess.isDraw()) return { tipo: 'tablas-50', ganador: null };
   return null;
+}
+
+/**
+ * Reproduce una partida (jugadas en SAN) y dice cómo ha acabado. null si no ha
+ * terminado o si alguna jugada es ilegal.
+ */
+export function finDeHistorial(historial: string[]): FinReglas | null {
+  try {
+    const chess = new Chess();
+    for (const san of historial) chess.move(san);
+    return finDeReglas(chess);
+  } catch {
+    return null;
+  }
 }
 
 /** Casilla del rey en jaque (para resaltarla en rojo), o null si no hay jaque. */

@@ -93,15 +93,6 @@ export function Partida({
         />
         <div className="relative">
           <Tablero />
-          {/* Overlay de fin de partida */}
-          {estado.fin && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-md bg-black/55 p-4">
-              <div className="w-full max-w-xs rounded-xl border border-white/10 bg-tablaPanel p-5 text-center shadow-panel">
-                <p className="text-lg font-semibold text-crema">{mensajeFin(estado, nombres)}</p>
-                <div className="mt-4 flex flex-col gap-2">{finExtra}</div>
-              </div>
-            </div>
-          )}
           {esperandoRival && (
             <div className="absolute inset-0 z-10 flex items-center justify-center rounded-md bg-black/40">
               <p className="rounded-md bg-tablaPanel px-4 py-2 text-sm text-crema/80">
@@ -116,6 +107,16 @@ export function Partida({
           color={colorAbajo}
           activo={!estado.fin && activo === colorAbajo}
         />
+        {/* Fin de partida: debajo del tablero, para no tapar la jugada decisiva. */}
+        {estado.fin && (
+          <div
+            role="status"
+            className="rounded-xl border border-acento/50 bg-tablaPanel p-4 text-center shadow-panel"
+          >
+            <p className="text-lg font-semibold text-crema">{mensajeFin(estado, nombres)}</p>
+            <div className="mt-3 flex flex-col gap-2">{finExtra}</div>
+          </div>
+        )}
       </div>
 
       {/* Panel lateral */}

@@ -15,7 +15,7 @@ import {
 import type { Asiento, EstadoPartida, FinPartida } from './tipos';
 import { actualizarEstadoSala } from './online';
 
-export type Modo = 'local' | 'online';
+export type Modo = 'local' | 'online' | 'bot';
 
 interface Estado {
   codigo: string | null;
@@ -32,6 +32,9 @@ interface Estado {
 
 interface Acciones {
   iniciarLocal: () => void;
+  /** Práctica contra el bot: yo ocupo el asiento 0 y el bot el 1. Sin hub ni BD. */
+  iniciarBot: (miColor: Color, nombreBot: string) => void;
+  moverBot: (origen: Square, destino: Square, promo?: Promocion) => void;
   cargarOnline: (
     codigo: string,
     miAsiento: Asiento,
@@ -165,6 +168,32 @@ export const useStore = create<StoreAjedrez>((set, get) => {
           serie: SERIE_VACIA(userIds),
         },
       });
+    },
+
+    iniciarBot: (color, nombreBot) => {
+      set({
+        modo: 'bot',
+        codigo: null,
+        miAsiento: 0,
+        nombres: ['Jugador', nombreBot],
+        seleccion: null,
+        promocion: null,
+        error: null,
+        estado: {
+          fen: fenInicial(),
+          historial: [],
+          ultimo: null,
+          colores: color === 'w' ? { w: 0, b: 1 } : { w: 1, b: 0 },
+          jugador2Unido: true,
+          ofertaTablas: null,
+          fin: null,
+          serie: SERIE_VACIA(['jugador', 'bot']),
+        },
+      });
+    },
+
+    moverBot: (origen, destino, promo) => {
+      if (get().modo === 'bot') mover(origen, destino, promo ?? 'q');
     },
 
     cargarOnline: (codigo, miAsiento, nombres, estado) =>
