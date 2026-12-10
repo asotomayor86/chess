@@ -6,7 +6,7 @@
 export async function usuarioDeSesionHub(
   cabeceraCookie: string | null,
   hub: string,
-): Promise<string | null> {
+): Promise<{ id: string; name: string } | null> {
   const cookies = (cabeceraCookie ?? '')
     .split(';')
     .map((c) => c.trim())
@@ -20,6 +20,8 @@ export async function usuarioDeSesionHub(
   });
   if (r.status === 401) return null;
   if (!r.ok) throw new Error(`El hub no pudo comprobar la sesión (${r.status}).`);
-  const data = (await r.json().catch(() => null)) as { user?: { id?: string } } | null;
-  return data?.user?.id || null;
+  const data = (await r.json().catch(() => null)) as {
+    user?: { id?: string; name?: string };
+  } | null;
+  return data?.user?.id ? { id: data.user.id, name: data.user.name || 'Jugador' } : null;
 }

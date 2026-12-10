@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { finDeHistorial } from '@/lib/ajedrez';
+import { posiciones } from '@/lib/analisis';
 import { sql } from '@/lib/db';
 import { HUB_SERVIDOR, SLUG_JUEGO } from '@/lib/hub';
+import { NIVELES } from '@/lib/niveles';
+import { guardarPartida } from '@/lib/partidasGuardadas';
 import { usuarioDeSesionHub } from '@/lib/sesionHub';
 
 export const runtime = 'nodejs';
@@ -12,6 +15,7 @@ const CONTRARIO: Record<Resultado, Resultado> = { win: 'loss', loss: 'win', draw
 
 interface PartidaBot {
   userId: string;
+  nombre?: string;
   botId: string;
   color: 'w' | 'b';
   enviado: boolean;
@@ -32,10 +36,12 @@ export async function POST(req: Request, { params }: { params: { id: string } })
         { status: 500 },
       );
     }
-    const userId = await usuarioDeSesionHub(req.headers.get('cookie'), HUB_SERVIDOR);
-    if (!userId) {
+    const usuario = await usuarioDeSesionHub(req.headers.get('cookie'), HUB_SERVIDOR);
+    if (!usuario) {
       return NextResponse.json({ error: 'Entra con tu cuenta del hub.' }, { status: 401 });
     }
+
+    const userId = usuario.id;
 
     const filas = await sql()`select estado from partidas where codigo = ${clave}`;
     const partida = (filas[0] as { estado: PartidaBot } | undefined)?.estado;
@@ -44,16 +50,37 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     }
 
     const body = (await req.json()) as { historial?: unknown; abandono?: unknown };
-    let result: Resultado;
-    if (body.abandono === true) {
-      result = 'loss';
-    } else {
-      const historial = Array.isArray(body.historial) ? body.historial : [];
-      const fin = finDeHistorial(historial.map(String));
-      if (!fin) {
-        return NextResponse.json({ error: 'La partida no ha terminado.' }, { status: 400 });
-      }
-      result = fin.ganador === null ? 'draw' : fin.ganador === partida.color ? 'win' : 'loss';
+    const jugadas = Array.isArray(body.historial) ? body.historial.map(String) : [];
+    const fin = body.abandono === true ? null : finDeHistorial(jugadas);
+    if (body.abandono !== true && !fin) {
+      return NextResponse.json({ error: 'La partida no ha terminado.' }, { status: 400 });
+    }
+    const miColor = partida.color;
+    const ganador = fin ? fin.ganador : miColor === 'w' ? 'b' : 'w'; // abandono
+    const result: Resultado = ganador === null ? 'draw' : ganador === miColor ? 'win' : 'loss';
+
+    // Se archiva antes de avisar al hub; si fallara, el resultado se envía igual.
+    try {
+      posiciones(jugadas); // lanza si alguna jugada es ilegal
+      const yo = { id: userId, nombre: partida.nombre || usuario.name };
+      const bot = {
+        id: partida.botId,
+        nombre: NIVELES.find((n) => n.id === partida.botId)?.nombre ?? partida.botId,
+      };
+      const [blancas, negras] = miColor === 'w' ? [yo, bot] : [bot, yo];
+      await guardarPartida({
+        origen: clave,
+        tipo: 'bot',
+        blancasId: blancas.id,
+        blancasNombre: blancas.nombre,
+        negrasId: negras.id,
+        negrasNombre: negras.nombre,
+        ganador,
+        motivo: fin?.tipo ?? 'abandono',
+        jugadas,
+      });
+    } catch (e) {
+      console.error('No se pudo archivar la partida contra bot:', e);
     }
 
     // Reclamo atómico, como en las salas: solo una petición envía.

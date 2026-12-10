@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { COOKIE_USER, verificarUsuario } from '@/lib/hubUser';
 import { sql } from '@/lib/db';
+import { archivarSala } from '@/lib/archivarSala';
 import type { EstadoPartida } from '@/lib/tipos';
 
 export const runtime = 'nodejs';
@@ -37,6 +38,11 @@ export async function POST(_req: Request, { params }: { params: { codigo: string
         { status: 500 },
       );
     }
+
+    // Se archiva ANTES de enviar el resultado: después la sala del hub se cierra.
+    await archivarSala(codigo, HUB).catch((e) =>
+      console.error('No se pudo archivar la partida online:', e),
+    );
 
     // Reclamo ATÓMICO: marcamos resultadoEnviado=true en una sola sentencia, pero
     // SOLO si la partida ha terminado y aún no estaba enviado. Como los dos

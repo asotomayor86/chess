@@ -12,8 +12,8 @@ export const dynamic = 'force-dynamic';
 // "bot-<uuid>", que las rutas de salas no admiten (llevan guion).
 export async function POST(req: Request) {
   try {
-    const userId = await usuarioDeSesionHub(req.headers.get('cookie'), HUB_SERVIDOR);
-    if (!userId) {
+    const usuario = await usuarioDeSesionHub(req.headers.get('cookie'), HUB_SERVIDOR);
+    if (!usuario) {
       return NextResponse.json({ error: 'Entra con tu cuenta del hub.' }, { status: 401 });
     }
     const body = (await req.json()) as { botId?: unknown; color?: unknown };
@@ -29,7 +29,13 @@ export async function POST(req: Request) {
       where codigo like 'bot-%' and updated_at < now() - interval '30 days'
     `;
     const id = crypto.randomUUID();
-    const estado = { userId, botId: bot.id, color, enviado: false };
+    const estado = {
+      userId: usuario.id,
+      nombre: usuario.name,
+      botId: bot.id,
+      color,
+      enviado: false,
+    };
     await sql()`
       insert into partidas (codigo, estado)
       values (${`bot-${id}`}, ${JSON.stringify(estado)}::jsonb)

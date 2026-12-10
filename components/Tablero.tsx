@@ -12,6 +12,9 @@ import {
 import { miColor, useStore } from '@/lib/store';
 import { Pieza } from './Pieza';
 
+const SIN_DESTINOS = new Map<Square, boolean>();
+
+/** Tablero de la partida en curso (lee y mueve a través del store). */
 export function Tablero() {
   const estado = useStore((s) => s.estado);
   const seleccion = useStore((s) => s.seleccion);
@@ -25,13 +28,8 @@ export function Tablero() {
       ? true
       : miColor(estado, miAsiento) === 'w';
 
-  const tablero = useMemo(
-    () => (estado ? tableroDesdeFen(estado.fen) : null),
-    [estado],
-  );
-
   const destinos = useMemo(() => {
-    if (!estado || !seleccion) return new Map<Square, boolean>();
+    if (!estado || !seleccion) return SIN_DESTINOS;
     const m = new Map<Square, boolean>();
     for (const mov of movimientosLegales(estado.fen, seleccion)) {
       m.set(mov.destino, mov.captura);
@@ -39,11 +37,40 @@ export function Tablero() {
     return m;
   }, [estado, seleccion]);
 
-  const jaque = useMemo(() => (estado ? casillaJaque(estado.fen) : null), [estado]);
-
-  if (!estado || !tablero) {
+  if (!estado) {
     return <div className="aspect-square w-full max-w-[640px] rounded bg-tablaPanel" />;
   }
+
+  return (
+    <TableroVista
+      fen={estado.fen}
+      blancasAbajo={blancasAbajo}
+      ultimo={estado.ultimo}
+      seleccion={seleccion}
+      destinos={destinos}
+      onCasilla={seleccionar}
+    />
+  );
+}
+
+/** Pinta una posición. Lo usan la partida en curso y la repetición. */
+export function TableroVista({
+  fen,
+  blancasAbajo,
+  ultimo,
+  seleccion = null,
+  destinos = SIN_DESTINOS,
+  onCasilla,
+}: {
+  fen: string;
+  blancasAbajo: boolean;
+  ultimo: { from: Square; to: Square } | null;
+  seleccion?: Square | null;
+  destinos?: Map<Square, boolean>;
+  onCasilla?: (sq: Square) => void;
+}) {
+  const tablero = useMemo(() => tableroDesdeFen(fen), [fen]);
+  const jaque = useMemo(() => casillaJaque(fen), [fen]);
 
   // Orden de filas/columnas de PINTADO según la orientación.
   const filas = blancasAbajo ? [0, 1, 2, 3, 4, 5, 6, 7] : [7, 6, 5, 4, 3, 2, 1, 0];
@@ -60,7 +87,7 @@ export function Tablero() {
             const esSeleccion = seleccion === sq;
             const esDestino = destinos.has(sq);
             const esCaptura = destinos.get(sq) === true;
-            const esUltimo = estado.ultimo && (estado.ultimo.from === sq || estado.ultimo.to === sq);
+            const esUltimo = ultimo && (ultimo.from === sq || ultimo.to === sq);
             const esJaque = jaque === sq;
 
             // La fila/columna de borde muestra coordenadas (relativas a la orientación).
@@ -70,7 +97,7 @@ export function Tablero() {
             return (
               <button
                 key={sq}
-                onClick={() => seleccionar(sq)}
+                onClick={() => onCasilla?.(sq)}
                 className="relative flex items-center justify-center"
                 style={{
                   backgroundColor: clara ? '#f0d9b5' : '#b58863',

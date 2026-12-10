@@ -43,6 +43,13 @@ esa versión. Si se actualiza el paquete hay que cambiar los nombres de archivo 
 `scripts/copiar-motor.mjs` y `lib/motor.ts`, y el enlace en `app/bot/page.tsx`. Si
 se modificara el motor, habría que publicar esas modificaciones.
 
+## Partidas guardadas y análisis
+
+Las partidas terminadas (contra bot y online) se archivan en la tabla
+`partidas_guardadas`, que se crea sola la primera vez. En `/ajedrez/partidas` cada
+jugador ve solo las suyas (según la sesión verificada del hub), las repite jugada a
+jugada y puede analizarlas con Stockfish en el navegador. El análisis se guarda.
+
 ## Estructura
 
 ```

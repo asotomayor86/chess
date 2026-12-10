@@ -139,7 +139,7 @@ export default function PaginaBot() {
     return (
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-4 py-10">
         <div className="rounded-xl border border-white/10 bg-tablaPanel p-6 shadow-panel">
-          <h1 className="text-center font-title text-2xl text-crema">Practicar contra el bot</h1>
+          <h1 className="text-center font-title text-2xl text-crema">Jugar contra el bot</h1>
           <p className="mt-1 text-center text-sm text-crema/60">
             El resultado cuenta en las estadísticas del hub. Abandonar es derrota; si
             sales sin acabar, no cuenta.
@@ -263,6 +263,9 @@ export default function PaginaBot() {
             </Boton>
             <Boton variante="secundario" onClick={cambiarNivel}>
               Cambiar nivel
+            </Boton>
+            <Boton variante="fantasma" onClick={() => router.push('/partidas')}>
+              Mis partidas
             </Boton>
           </>
         }

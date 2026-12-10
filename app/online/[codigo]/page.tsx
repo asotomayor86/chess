@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Boton } from '@/components/ui/Boton';
 import { Partida } from '@/components/Partida';
@@ -234,6 +235,9 @@ export default function PaginaSalaOnline() {
       <Boton variante="primario" onClick={volverAlHub}>
         Volver al hub
       </Boton>
+      <Link href="/partidas" className="text-sm text-crema/70 underline">
+        Mis partidas
+      </Link>
     </>
   );
 
