@@ -152,11 +152,21 @@ export default function PaginaBot() {
                 key={n.id}
                 variante={n.id === nivel.id ? 'primario' : 'secundario'}
                 aria-pressed={n.id === nivel.id}
-                className="text-left"
+                className="flex items-center gap-3 !px-2 text-left"
                 onClick={() => setNivel(n)}
               >
-                {i + 1} · {n.nombre}
-                <span className="block text-xs font-normal opacity-70">{n.descripcion}</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={ruta(`/bots/${n.id.replace('bot-', '')}.svg`)}
+                  alt=""
+                  width={56}
+                  height={56}
+                  className="shrink-0"
+                />
+                <span>
+                  {i + 1} · {n.nombre}
+                  <span className="block text-xs font-normal opacity-70">{n.descripcion}</span>
+                </span>
               </Boton>
             ))}
           </div>
