@@ -165,7 +165,9 @@ export default function PaginaBot() {
                 />
                 <span>
                   {i + 1} · {n.nombre}
-                  <span className="block text-xs font-normal opacity-70">{n.descripcion}</span>
+                  <span className="block text-xs font-normal opacity-70">
+                    {n.descripcion} <span className="whitespace-nowrap">Elo aprox.: {n.elo}</span>
+                  </span>
                 </span>
               </Boton>
             ))}
